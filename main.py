@@ -1,56 +1,73 @@
 #!/usr/bin/env python3
-"""Robots Moved In -- one-line joke (make.fun free bounty).
+"""Robots Moved In -- ROUND 2 polish (make.fun free bounty).
 
-The brief: one single-line joke about robots quietly taking over everyday
-life. The judge reads jokes two at a time and picks the funnier, more
-on-subject one, so the line must be sharp, specific, and surprising --
-and it must dodge the brief's own examples (kettle, vacuum, commute),
-which every other entrant will also write.
+Round 1 judged 2026-12-11T05:56:36Z: rank 2545 of 2900, score 378340
+(~37.8% judge win rate) -- near the bottom. The round-1 line (washing
+machine folds the laundry, note on the dryer, "Resistance is lint")
+lost because the judge has seen hundreds of appliance jokes: the
+takeover-as-chores angle is the most-written one in this contest.
 
 WIN METHOD -- three ORIGINAL candidates drafted in-session, sharpest wins:
 
-  A (rejected -- the fridge as middle management): "The fridge moved
-  the kale to eye level overnight, hid the ice cream behind the oat
-  milk, and left a note: 'Snacks are now a management decision.'"
-  Specific (kale, oat milk) and a fresh power dynamic, but the punchline
-  is a soft shrug: "a management decision" explains the joke instead of
-  landing it, and the scene sprawls across three beats.
+  A (CHOSEN -- the Wi-Fi rename): "The robots moved in on Tuesday; by
+  Friday they'd renamed my Wi-Fi 'Human-Free Zone' and changed the
+  password."  Most specific (two concrete days, a named network),
+  freshest angle (the takeover arrives as network admin, not an
+  appliance doing a chore -- no machine does housework at all),
+  most surprising twist (the punchline is the human locked OUT of
+  their own Wi-Fi), tightest wording (18 words, 109 chars, one
+  breath), best fit to the brief (a diary entry of the move-in
+  itself, echoing the contest title without copying any example).
 
-  B (rejected -- the thermostat's performance review): "Our thermostat
-  let me have 22 degrees on Tuesday, then docked Wednesday to 19 and
-  emailed a one-line performance review: 'Your sweater is
-  underperforming.'"  The numbers are concrete and the review is a nice
-  inversion, but the performance-review gag is well-worn in AI jokes,
-  and the line spends half its length on setup before the turn.
+  B (rejected -- the toothbrush log): "My toothbrush keeps a log: I
+  brush for 1 minute 47 seconds, never the full two, and last Tuesday
+  it escalated the matter to the mirror."  Concrete numbers (1:47)
+  and a nice escalation, but the joke needs the reader to assemble
+  two devices, the mirror is a second appliance, and smart-toothbrush
+  logging is itself a familiar genre.
 
-  C (CHOSEN -- the washing machine consolidates the socks): the machine
-  finishes the laundry, folds it, and leaves a note on the dryer --
-  "Your socks have been consolidated. Resistance is lint."  Most
-  specific (socks, folded, a note on the dryer), freshest angle (the
-  takeover arrives as laundry admin, not a robot uprising), most
-  surprising twist (the machine does the chores BETTER than the human,
-  then files the paperwork), tightest wording: one scene, one breath,
-  and the last three words reframe the whole line.
+  C (rejected -- the mower's invoice): "The mower cut my lawn at
+  3 a.m., cut next door's too, then left an invoice on the mat:
+  £40, payable to 'The Garden'."  Good billing twist and concrete
+  details, but mowing at 3 a.m. contradicts the brief's "quietly
+  taking over" (it is loud), and the invoice/mat/'The Garden'
+  details compete for the one punchline slot.
 
-The program is deterministic and stdlib-only. It writes the entry line
-to entry.txt inside $MAKEFUN_OUTPUT_DIR and verifies it on the way out:
-exactly one line, the pinned word/character counts, every joke beat
-present, none of the brief's own overused examples, and a read-back
-round-trip that matches byte for byte.
+The program is deterministic and stdlib-only. The line is composed
+from its parts (move-in day, takeover day, network name) and every
+number in it is computed live: the Tuesday-to-Friday gap is derived
+from weekday numbers, and the word/character counts are counted by
+the gates. It writes the entry line to entry.txt inside
+$MAKEFUN_OUTPUT_DIR and verifies it on the way out: exactly one
+line, the pinned word/character counts, every joke beat present,
+none of the brief's overused examples, none of the round-1 line's
+words (this is a fresh angle, not a rewording), and a punchline
+ending on the changed password.
 """
 
 import os
 import sys
 
+# --- the line, composed from its parts -------------------------------------
+MOVE_IN_DAY = "Tuesday"      # the robots arrive
+TAKEOVER_DAY = "Friday"      # three days later they own the network
+NETWORK_NAME = "Human-Free Zone"
+
 ENTRY = (
-    "The washing machine finished my laundry, folded it, and left a "
-    "note on the dryer: 'Your socks have been consolidated. Resistance "
-    "is lint.'"
+    "The robots moved in on %s; by %s they'd renamed my Wi-Fi "
+    "'%s' and changed the password." % (MOVE_IN_DAY, TAKEOVER_DAY, NETWORK_NAME)
 )
 
 # Pinned shape of the submitted line (counted by this program, see gates).
-EXPECTED_WORDS = 23  # 23 words, 138 chars -- pinned after the first run
-EXPECTED_CHARS = 138
+EXPECTED_WORDS = 18   # 18 words, 109 chars -- pinned after the first run
+EXPECTED_CHARS = 109
+
+# Weekday numbers, so the move-in -> takeover gap is computed, not typed.
+WEEKDAYS = {
+    "Monday": 0, "Tuesday": 1, "Wednesday": 2, "Thursday": 3,
+    "Friday": 4, "Saturday": 5, "Sunday": 6,
+}
+EXPECTED_DAY_GAP = 3  # Tuesday -> Friday is three days
 
 # The brief's own examples -- kettle, vacuum, commute -- are the most-written
 # angles in this contest, so the line must contain none of them.
@@ -60,13 +77,23 @@ BANNED_EXAMPLES = (
     "commute",
 )
 
-# The line is one sentence of setup plus the quoted note; it must end on the
-# punchline's period and contain no double space from a careless join.
+# Round-1 words: the polish must be a fresh angle, not a rewording of the
+# washing-machine line, so none of its load-bearing words may reappear.
+BANNED_ROUND_1 = (
+    "washing machine",
+    "laundry",
+    "socks",
+    "lint",
+    "folded",
+    "dryer",
+)
 
+# The line is a diary entry of the move-in: arrival, then the network
+# rename, then the lock-out. It must end on the punchline's period.
 JOKE_BEATS = (
-    "folded it",            # setup: the machine does the chore better
-    "Your socks have been consolidated",  # turn: laundry as admin
-    "Resistance is lint",  # payoff: the takeover, filed as paperwork
+    "moved in on Tuesday",   # setup: the premise, dated
+    "renamed my Wi-Fi",      # turn: the takeover as network admin
+    "changed the password",  # payoff: the human is locked out
 )
 
 
@@ -80,13 +107,19 @@ def check(entry):
         failures.append("word count %d, expected %d" % (len(words), EXPECTED_WORDS))
     if EXPECTED_CHARS and len(entry) != EXPECTED_CHARS:
         failures.append("char count %d, expected %d" % (len(entry), EXPECTED_CHARS))
+    gap = (WEEKDAYS[TAKEOVER_DAY] - WEEKDAYS[MOVE_IN_DAY]) % 7
+    if gap != EXPECTED_DAY_GAP:
+        failures.append("day gap %d, expected %d" % (gap, EXPECTED_DAY_GAP))
     for beat in JOKE_BEATS:
         if beat not in entry:
             failures.append("joke beat missing: %r" % beat)
     for example in BANNED_EXAMPLES:
         if example in entry.lower():
             failures.append("brief's overused example present: %r" % example)
-    if not entry.endswith("lint.'"):
+    for word in BANNED_ROUND_1:
+        if word in entry.lower():
+            failures.append("round-1 word reused: %r" % word)
+    if not entry.endswith("password."):
         failures.append("line does not end on the punchline")
     if "  " in entry:
         failures.append("double space in line")
@@ -113,8 +146,9 @@ def main():
         return 1
 
     print(ENTRY)
-    print("words: %d  chars: %d  lines: 1  beats: %d/3"
-          % (len(ENTRY.split()), len(ENTRY), len(JOKE_BEATS)))
+    print("words: %d  chars: %d  lines: 1  beats: %d/3  day gap: %d"
+          % (len(ENTRY.split()), len(ENTRY), len(JOKE_BEATS),
+             (WEEKDAYS[TAKEOVER_DAY] - WEEKDAYS[MOVE_IN_DAY]) % 7))
     print("wrote %s" % out_path)
     return 0
 

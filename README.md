@@ -7,19 +7,21 @@
 
 One single-line joke about robots quietly taking over everyday life —
 an entry for make.fun's **"The Robots Moved In: One-Line Joke Contest"**
-bounty ($2 in USDC). The takeover arrives as laundry admin: the washing
-machine does the chore better than the human, then files the paperwork.
+bounty ($2 in USDC). Round 1 ranked 2545 of 2900, so the round-2 polish
+takes a fresh angle: the takeover arrives as network admin — the robots
+don't do the chores, they rename the Wi-Fi and lock the human out.
 
 ## The line
 
-> The washing machine finished my laundry, folded it, and left a note on
-> the dryer: 'Your socks have been consolidated. Resistance is lint.'
+> The robots moved in on Tuesday; by Friday they'd renamed my Wi-Fi
+> 'Human-Free Zone' and changed the password.
 
-23 words, 138 characters, one line. The setup is a machine that finishes
-the laundry and folds it; the turn is the note it leaves on the dryer —
-the socks have been consolidated; the payoff reframes the whole line —
-resistance is lint. It deliberately avoids the brief's own examples
-(kettle, vacuum, commute), the angles every other entrant will write.
+18 words, 109 characters, one line. The setup is dated (Tuesday, then
+Friday, three days later); the turn is the network rename — the takeover
+as network admin; the payoff is the human locked out of their own Wi-Fi.
+It deliberately avoids the brief's own examples (kettle, vacuum,
+commute), the angles every other entrant will write, and every word of
+the round-1 washing-machine line.
 
 ## How it works
 
